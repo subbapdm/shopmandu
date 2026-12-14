@@ -31,7 +31,7 @@ describe("CORS", () => {
       const res = await request(app)
          .options("/api/v1/health")
          .set("Origin", origin)
-         .set("Access-Control-Request-Metho", "GET");
+         .set("Access-Control-Request-Method", "GET");
       
       expect(res.status).toBe(204);
    });
