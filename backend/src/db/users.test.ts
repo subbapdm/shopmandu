@@ -27,10 +27,24 @@ describe("users table", () => {
 
       await expect(
          db.insert(users).values({ email: "a@test.com", password: "Padam123" }),
-      ).rejects.toThrow();
+      ).rejects.toMatchObject({ cause: { code: "23505" } });
    });
 
    it("starts every test with an empty table", async () => {
       expect(await db.select().from(users)).toHaveLength(0);
+   })
+});
+
+
+describe("users role", () => {
+   it("defaults to customer", async () => {
+      const [user] = await db.insert(users).values({ email: "a@test.com", password: "Padam123" }).returning();
+      expect(user?.role).toBe("customer");
+   });
+
+   it("rejects an unknown role at the database level", async() => {
+      await expect(
+         db.insert(users).values({ email: "b@testcom", password: "Padam123", role: "banana" as "admin" })
+      ).rejects.toMatchObject({ cause: { code: "22P02" } });
    })
 })

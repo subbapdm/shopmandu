@@ -21,7 +21,8 @@ CREATE TABLE "product_variants" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "product_variants_price_amount_check" CHECK ("price_amount" >= 0),
-	CONSTRAINT "product_variants_stock_quantity_check" CHECK ("stock_quantity" >= 0)
+	CONSTRAINT "product_variants_stock_quantity_check" CHECK ("stock_quantity" >= 0),
+	CONSTRAINT "product_variants_currency_check" CHECK ("currency" ~ '^[A-Z]{3}$')
 );
 --> statement-breakpoint
 CREATE TABLE "products" (
@@ -34,8 +35,15 @@ CREATE TABLE "products" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "avatar" text;--> statement-breakpoint
-ALTER TABLE "users" ADD COLUMN "role" "user_role" DEFAULT 'customer'::"user_role" NOT NULL;--> statement-breakpoint
+CREATE TABLE "users" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+	"email" text NOT NULL UNIQUE,
+	"password" text NOT NULL,
+	"avatar" text,
+	"role" "user_role" DEFAULT 'customer'::"user_role" NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE INDEX "product_images_product_id_idx" ON "product_images" ("product_id");--> statement-breakpoint
 CREATE INDEX "product_variants_product_id_idx" ON "product_variants" ("product_id");--> statement-breakpoint
 ALTER TABLE "product_images" ADD CONSTRAINT "product_images_product_id_products_id_fkey" FOREIGN KEY ("product_id") REFERENCES "products"("id") ON DELETE CASCADE;--> statement-breakpoint

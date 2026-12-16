@@ -46,7 +46,8 @@ export const productVariants = pgTable("product_variants", {
    (table) => [
       index("product_variants_product_id_idx").on(table.productId),
       check("product_variants_price_amount_check", sql`${table.priceAmount} >= 0`),
-      check("product_variants_stock_quantity_check", sql`${table.stockQuantity} >= 0`)
+      check("product_variants_stock_quantity_check", sql`${table.stockQuantity} >= 0`),
+      check("product_variants_currency_check", sql`${table.currency} ~ '^[A-Z]{3}$'`)
    ]
 );
 
