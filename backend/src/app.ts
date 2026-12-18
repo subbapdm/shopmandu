@@ -5,7 +5,7 @@ import { pinoHttp } from "pino-http";
 import { env } from "./config/env.ts";
 import { logger } from "./lib/logger.ts";
 import { errorHandler, notFound } from "./middleware/error-handler.ts";
-import { healthRouter } from "./routes/health.routes.ts";
+import { healthRouter } from "./modules/health/health.routes.ts";
 
 export const app: Express = express();
 

@@ -13,6 +13,9 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
    if(status >= 500) req.log.error({ err }, "Request failed");
 
    res.status(status).json({
-      error: { message: status >= 500 ? "Internal server error": err.message }
-   })
+      error: { 
+         message: status >= 500 ? "Internal server error": err.message,
+         ...(err instanceof AppError && err.details !== undefined ? { details: err.details } : {})
+      }
+   });
 };

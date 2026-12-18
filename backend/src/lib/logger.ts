@@ -1,3 +1,4 @@
+// shared pino logger, use by the app and the server
 import { pino } from "pino";
 import { env } from "../config/env.ts";
 

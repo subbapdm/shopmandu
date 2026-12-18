@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db } from "../db/index.ts";
+import { db } from "../../db/index.ts";
 import { sql } from "drizzle-orm";
 
 export const healthRouter = Router();

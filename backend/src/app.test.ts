@@ -1,8 +1,8 @@
 import {afterAll, describe, expect, it } from "@jest/globals";
 import request from "supertest";
-import { app } from "../app.ts";
-import { pool } from "../db/index.ts";
-import { env } from "../config/env.ts";
+import { app } from "./app.ts";
+import { pool } from "./db/index.ts";
+import { env } from "./config/env.ts";
 
 afterAll(async () => {
    await pool.end();
