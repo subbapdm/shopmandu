@@ -10,7 +10,10 @@ export const users = pgTable("users", {
    avatar: text("avatar"),
    role: userRole("role").notNull().default("customer"),
    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-})
+});
+
+export type User = typeof users.$inferSelect; // row to read from the table
+export type NewUser = typeof users.$inferSelect; // data passed to insert
 
 
 export const productStatus = pgEnum("product_status", ["draft", "active", "archived"]);

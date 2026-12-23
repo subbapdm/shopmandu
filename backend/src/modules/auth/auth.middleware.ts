@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import { AppError } from "../../errors/app-error.ts";
-import { type AuthUser, findSessionUser, SESSION_COOKIE } from "../auth/sessions.ts";
+import { type AuthUser, findSessionUser, SESSION_COOKIE } from "./sessions.ts";
 
 export const attachUser: RequestHandler = async (req, _res, next) => {
    const token: unknown = req.cookies?.[SESSION_COOKIE];

@@ -2,9 +2,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { env } from "../../config/env.ts";
 import { db } from "../../db/index.ts";
-import { sessions, users } from "../../db/schema.ts";
+import { sessions, users, type User } from "../../db/schema.ts";
 
-export type AuthUser = Pick<typeof users.$inferSelect, "id" | "email" | "role" | "avatar">;
+export type AuthUser = Pick<User, "id" | "email" | "role" | "avatar">;
 export const SESSION_COOKIE = env.NODE_ENV === "production" ? "__Host-sid" : "sid";
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -15,7 +15,6 @@ export async function createSession(userId: string){
    const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
    await db.insert(sessions).values({ userId, tokenHash: hashToken(token), expiresAt });
-
    return { token, expiresAt };
 }
 
