@@ -1,10 +1,10 @@
 import { afterAll, beforeEach, describe, expect, it } from "@jest/globals";
 import request from "supertest";
-import { resetDB } from "../../test/db";
-import { db, pool } from "../../db";
+import { resetDB } from "../../test/db.ts";
+import { db, pool } from "../../db/index.ts";
+
 import { app } from "../../app.ts";
 import { SESSION_COOKIE } from "./sessions.ts";
-import { email } from "zod";
 import { users } from "../../db/schema.ts";
 
 const credentials = { email: "customer@example.com", password: "StrongPassword123!" };
@@ -67,5 +67,12 @@ describe("POST /api/v1/auth/register", () => {
       expect(res.body.error.details).toHaveProperty("email");
       expect(res.body.error.details).toHaveProperty("password");
    });
+
+   it("rejects a request without a body", async () => {
+      const res = await request(app)
+         .post("/api/v1/auth/register");
+      
+      expect(res.status).toBe(400);
+   })
 
 })

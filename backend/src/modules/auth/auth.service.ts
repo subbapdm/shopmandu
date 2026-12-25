@@ -12,7 +12,7 @@ const toPublicUser = (user: User) => ({
    id: user.id,
    email: user.email,
    role: user.role,
-   avatar: user.avatar
+   avatar: user.avatar,
 });
 
 export async function register({ email, password }: RegisterType){
