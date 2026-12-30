@@ -13,7 +13,7 @@ export const users = pgTable("users", {
 });
 
 export type User = typeof users.$inferSelect; // row to read from the table
-export type NewUser = typeof users.$inferSelect; // data passed to insert
+export type NewUser = typeof users.$inferInsert; // data passed to insert
 
 
 export const productStatus = pgEnum("product_status", ["draft", "active", "archived"]);
@@ -30,6 +30,9 @@ export const products = pgTable("products", {
       .defaultNow()
       .$onUpdate(() => new Date())
 });
+
+export type Product = typeof products.$inferSelect;
+export type NewProduct = typeof products.$inferInsert;
 
 export const productVariants = pgTable("product_variants", {
    id: uuid("id").primaryKey().defaultRandom(),
@@ -54,6 +57,9 @@ export const productVariants = pgTable("product_variants", {
    ]
 );
 
+export type ProductVariant = typeof productVariants.$inferSelect;
+export type NewProductVariant = typeof productVariants.$inferInsert;
+
 export const productImages = pgTable("product_images", {
       id: uuid("id").primaryKey().defaultRandom(),
       productId: uuid("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
@@ -67,6 +73,9 @@ export const productImages = pgTable("product_images", {
    ]
 );
 
+export type ProductImage = typeof productImages.$inferSelect;
+export type NewProductImage = typeof productImages.$inferInsert;
+
 export const sessions = pgTable("sessions", {
       id: uuid("id").primaryKey().defaultRandom(),
       userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
@@ -76,3 +85,6 @@ export const sessions = pgTable("sessions", {
    },
    (table) => [index("sessions_user_id_idx").on(table.userId)]
 );
+
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;

@@ -9,6 +9,8 @@ import { healthRouter } from "./modules/health/health.routes.ts";
 import cookieParser from "cookie-parser";
 import { attachUser } from "./modules/auth/auth.middleware.ts";
 import { authRouter } from "./modules/auth/auth.routes.ts";
+import { productsRouter } from "./modules/products/products.routes.ts";
+import { adminProductsRouter } from "./modules/products/products.admin.routes.ts";
 
 export const app: Express = express();
 
@@ -21,6 +23,8 @@ app.use(attachUser);
 
 app.use("/api/v1/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/products", productsRouter);
+app.use("/api/v1/admin/products", adminProductsRouter);
 
 app.use(notFound);
 app.use(errorHandler)
