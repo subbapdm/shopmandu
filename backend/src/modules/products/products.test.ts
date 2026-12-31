@@ -65,6 +65,20 @@ describe("GET /api/v1/products", () => {
    });
 });
 
+describe("GET /api/v1/products/:slug", () => {
+   test("shows inStock instead of the stock number", async () => {
+      const product = await createProduct();
+      await addVariant(product.id, { stockQuantity: 0 });
+
+      const res = await request(app)
+         .get(`/api/v1/products/${product.slug}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.product.variants[0].inStock).toBe(false);
+      expect(res.body.product.variants[0]).not.toHaveProperty("stockQuantity");
+   });
+});
+
 describe("POST /api/v1/admin/products", () => {
    test("admin can create a product", async () => {
       const admin = await loginAdmin();

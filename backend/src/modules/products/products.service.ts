@@ -52,6 +52,34 @@ export async function listProducts({ page, limit }: ListProductsType){
    }
 }
 
+export async function getProductBySlug(slug: string) {
+   const product = await db.query.products.findFirst({
+      columns: { id: true, title: true, slug: true, description: true },
+      where: { slug, RAW: isPublic },
+      with: {
+         variants: {
+            columns: { id: true, sku: true, attributes: true, priceAmount: true, currency: true, stockQuantity: true  },
+            where: { isActive: true },
+            orderBy: { priceAmount: "asc" }
+         },
+         images: {
+            columns: { url: true, altText: true },
+            orderBy: { position: "asc" }
+         }
+      }
+   });
+
+   if(!product) throw new AppError(404, "Product not found");
+
+   return {
+      ...product,
+      variants: product.variants.map(({ stockQuantity, ...variant }) => ({
+         ...variant,
+         inStock: stockQuantity > 0
+      }))
+   }
+}
+
 export async function createProduct({ variants, ...data }: CreateProductType) {
    try {
       return await db.transaction(async (tx) => {
