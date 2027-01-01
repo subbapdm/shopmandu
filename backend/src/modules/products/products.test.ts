@@ -20,7 +20,12 @@ async function addVariant(productId: string, data: Partial<NewProductVariant> = 
       .values({ productId, sku: crypto.randomUUID(), priceAmount: 1000, currency: "NPR", ...data })
       .returning();
    
-   return variant;
+   return variant!;
+}
+
+async function findVariant(id: string){
+   const [variant] = await db.select().from(productVariants).where(eq(productVariants.id, id));
+   return variant!;
 }
 
 async function createProduct(data: Partial<NewProduct> = {}){
@@ -29,7 +34,7 @@ async function createProduct(data: Partial<NewProduct> = {}){
       .values({ title: "Shirt", slug: `shirt-${crypto.randomUUID()}`, status: "active", ...data })
       .returning();
 
-   return product;
+   return product!;
 }
 
 async function loginCustomer(email = "customer@example.com"){
@@ -49,11 +54,6 @@ async function loginAdmin(){
    await db.update(users).set({ role: "admin" }).where(eq(users.email, email));
 
    return agent;
-}
-
-async function findVariant(id: string){
-   const [variant] = await db.select().from(productVariants).where(eq(productVariants.id, id));
-   return variant;
 }
 
 const someId = "00000000-0000-4000-8000-000000000000";
