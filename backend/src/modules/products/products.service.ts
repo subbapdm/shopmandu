@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { products, productVariants } from "../../db/schema.ts";
 import { db } from "../../db/index.ts";
-import type { AdminListProductsType, CreateProductType, ListProductsType, UpdateProductType } from "./products.validation.ts";
+import type { AdminListProductsType, CreateProductType, CreateVariantType, ListProductsType, UpdateProductType, UpdateVariantType } from "./products.validation.ts";
 import { AppError } from "../../errors/app-error.ts";
 
 
@@ -148,6 +148,35 @@ export async function updateProduct(id: string, data: UpdateProductType) {
    } catch (err) {
       const cause = (err as { cause?: {code?: string }}).cause;
       if(cause?.code === "23505") throw new AppError(409, "Slug already exists");
+      throw err;
+   }
+}
+
+export async function createVariant(productId: string, data: CreateVariantType){
+   try {
+      const [variant] = await db.insert(productVariants).values({ ...data, productId }).returning();
+      return variant;
+   } catch (err) {
+      const cause = (err as { cause?: { code?: string } }).cause;
+      if(cause?.code === "23505") throw new AppError(409, "SKU already exists");
+      if(cause?.code === "23503") throw new AppError(404, "Product not found");
+      throw err;
+   }
+}
+
+export async function updateVariant(productId: string, variantId: string, data: UpdateVariantType){
+   try {
+      const [variant] = await db
+         .update(productVariants)
+         .set(data)
+         .where(and(eq(productVariants.id, variantId), eq(productVariants.productId, productId)))
+         .returning();
+
+      if(!variant) throw new AppError(404, "Variant not found");
+      return variant;
+   } catch (err) {
+      const cause = (err as { cause?: { code?: string } }).cause;
+      if(cause?.code === "23505") throw new AppError(409, "SKU already exists");
       throw err;
    }
 }

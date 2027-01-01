@@ -11,3 +11,5 @@ adminProductsRouter.get("/:id", productsController.adminDetails);
 
 adminProductsRouter.post("/", productsController.create);
 adminProductsRouter.patch("/:id", productsController.update);
+adminProductsRouter.post("/:id/variants", productsController.addVariant);
+adminProductsRouter.patch("/:id/variants/:variantId", productsController.editVariant);

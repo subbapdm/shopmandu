@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { productStatus } from '../../db/schema.ts';
 
 export const slugSchema = z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-export const productIdSchema = z.uuid();
+export const idSchema = z.uuid();
 
 
 export const listProductsSchema = z.object({
@@ -48,3 +48,19 @@ export const adminListProductsSchema = listProductsSchema.extend({
 });
 
 export type AdminListProductsType = z.infer<typeof adminListProductsSchema>;
+
+
+export const createVariantSchema = variantSchema;
+
+export const updateVariantSchema = z.object({
+   sku: z.string().trim().min(1).max(64),
+   attributes: z.record(z.string(), z.string()),
+   priceAmount: z.number().int().min(0).max(2_147_483_647),
+   currency: z.string().regex(/^[A-Z]{3}$/),
+   stockQuantity: z.number().int().min(0).max(1_000_000),
+   isActive: z.boolean()
+}).partial().refine((data) => Object.keys(data).length > 0, "Provide at least one field");
+
+
+export type CreateVariantType = z.infer<typeof createVariantSchema>;
+export type UpdateVariantType = z.infer<typeof updateVariantSchema>;
