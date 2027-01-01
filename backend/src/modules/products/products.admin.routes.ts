@@ -5,5 +5,9 @@ import * as productsController from "./products.controller.ts";
 export const adminProductsRouter: Router = Router();
 
 adminProductsRouter.use(requireRole("admin"));
+
+adminProductsRouter.get("/", productsController.adminList);
+adminProductsRouter.get("/:id", productsController.adminDetails);
+
 adminProductsRouter.post("/", productsController.create);
 adminProductsRouter.patch("/:id", productsController.update);

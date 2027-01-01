@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { products, productVariants } from "../../db/schema.ts";
 import { db } from "../../db/index.ts";
-import type { CreateProductType, ListProductsType, UpdateProductType } from "./products.validation.ts";
+import type { AdminListProductsType, CreateProductType, ListProductsType, UpdateProductType } from "./products.validation.ts";
 import { AppError } from "../../errors/app-error.ts";
 
 
@@ -15,6 +15,7 @@ const isPublic = (table: typeof products) => and(
    )
 )!;
 
+// Public services
 export async function listProducts({ page, limit }: ListProductsType){
    const total = await db.$count(products, isPublic(products))
 
@@ -78,6 +79,43 @@ export async function getProductBySlug(slug: string) {
          inStock: stockQuantity > 0
       }))
    }
+}
+
+// Admin services
+export async function listProductsForAdmin({ page, limit, status }: AdminListProductsType){
+   const total = await db.$count(products, status ? eq(products.status, status) : undefined);
+
+   const productList = await db.query.products.findMany({
+      columns: { id: true, title: true, slug: true, status: true, createdAt: true, updatedAt: true },
+      where: status ? { status } : {},
+      orderBy: { createdAt: "desc", id: "desc" },
+      limit,
+      offset: ( page - 1) * limit
+   });
+
+   return {
+      products: productList,
+      pagination: {
+         page,
+         limit,
+         total,
+         totalPages: Math.ceil(total / limit)
+      }
+   };
+}
+
+export async function getProductForAdmin(id: string){
+   const product = await db.query.products.findFirst({
+      where: { id },
+      with: {
+         variants: { orderBy: { createdAt: "asc", id: "asc"} },
+         images: { orderBy: { position: "asc" } },
+      }
+   });
+
+   if(!product) throw new AppError(404, "Product not found");
+
+   return product;
 }
 
 export async function createProduct({ variants, ...data }: CreateProductType) {

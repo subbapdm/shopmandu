@@ -4,12 +4,14 @@ import { productStatus } from '../../db/schema.ts';
 export const slugSchema = z.string().max(200).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const productIdSchema = z.uuid();
 
+
 export const listProductsSchema = z.object({
    page: z.coerce.number().int().min(1).max(10_000).default(1),
    limit: z.coerce.number().int().min(1).max(100).default(20)
 });
 
 export type ListProductsType = z.infer<typeof listProductsSchema>;
+
 
 const variantSchema = z.object({
    sku: z.string().trim().min(1).max(64),
@@ -39,3 +41,10 @@ export const updateProductSchema = z.object({
 }).partial().refine((data) => Object.keys(data).length > 0, "Provide at least one field");
 
 export type UpdateProductType = z.infer<typeof updateProductSchema>;
+
+
+export const adminListProductsSchema = listProductsSchema.extend({
+   status: z.enum(productStatus.enumValues).optional()
+});
+
+export type AdminListProductsType = z.infer<typeof adminListProductsSchema>;
