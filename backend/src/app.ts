@@ -22,7 +22,7 @@ app.use(cookieParser());
 app.use(attachUser);
 
 app.use((_req, res, next) => {
-   res.setHeader("X-Pipeline-Check", "v1");
+   res.setHeader("X-Pipeline-Check", "v2");
    next();
 });
 
