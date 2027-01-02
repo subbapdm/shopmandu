@@ -21,10 +21,17 @@ app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 app.use(attachUser);
 
+app.use((_req, res, next) => {
+   res.setHeader("X-Pipeline-Check", "v1");
+   next();
+});
+
 app.use("/api/v1/health", healthRouter);
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/products", productsRouter);
 app.use("/api/v1/admin/products", adminProductsRouter);
+
+
 
 app.use(notFound);
 app.use(errorHandler)
