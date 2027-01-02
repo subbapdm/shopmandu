@@ -50,3 +50,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t shopmandu-api ./backend
+
+  publish:
+    needs: [backend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/subbapdm/shopmandu-api
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: docker build -t "$IMAGE:latest" -t "$IMAGE:${{ github.sha }}" ./backend
+      - run: docker push --all-tags "$IMAGE"
